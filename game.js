@@ -6,7 +6,8 @@
 // Spieldaten
 // ---------------------------------------------------------------------------
 
-const DOMAIN = 'walinski-it.de';
+const DOMAIN = 'jbs-mm.de';
+const GAME_HOST = 'webgame.walinski-it.de'; // wo dieses Spiel selbst läuft
 const SERVER_IP = '95.217.42.17';
 const GAME_SECONDS = 10 * 60;
 const SYSTEM_RAM = 0.5; // Portainer + Nginx Proxy Manager
@@ -23,7 +24,7 @@ const MISSIONS = [
     title: 'Webseite für den Förderverein',
     who: 'Frau Berger, Vorsitzende des Fördervereins',
     text: '„Wir brauchen eine einfache Webseite mit unseren Terminen und einem Spendenaufruf.“',
-    app: { name: 'Webseite', icon: '🌍', image: 'nginx', imageDesc: 'kleiner Webserver für einfache Seiten', port: 80, ram: 0.25 },
+    app: { name: 'Webseite', icon: '🌍', repo: 'github.com/jbs-mm/foerderverein-webseite', desc: 'Bauplan: kleiner Webserver (nginx) mit den Seiten', port: 80, ram: 0.25 },
     sub: 'foerderverein',
     reward: { score: 20, budget: 5 },
   },
@@ -31,7 +32,7 @@ const MISSIONS = [
     title: 'Terminumfrage fürs Kollegium',
     who: 'Herr Demir, Personalrat',
     text: '„Ich will den Termin für die Weihnachtsfeier abstimmen lassen, ohne dass die Daten bei einem fremden Anbieter landen.“',
-    app: { name: 'Umfrage-Tool', icon: '📊', image: 'limesurvey', imageDesc: 'Umfragen und Abstimmungen', port: 8080, ram: 0.5 },
+    app: { name: 'Umfrage-Tool', icon: '📊', repo: 'github.com/jbs-mm/umfrage', desc: 'Bauplan: LimeSurvey für Umfragen und Abstimmungen', port: 8080, ram: 0.5 },
     sub: 'umfrage',
     reward: { score: 20, budget: 5 },
   },
@@ -39,7 +40,7 @@ const MISSIONS = [
     title: 'Wiki für die Fachschaft',
     who: 'Fachschaft Informatik',
     text: '„Unsere Anleitungen liegen in zwanzig verschiedenen Ordnern. Wir wollen ein gemeinsames Wiki.“',
-    app: { name: 'Wiki', icon: '📚', image: 'requarks/wiki', imageDesc: 'Wiki.js – gemeinsames Nachschlagewerk', port: 3000, ram: 0.75 },
+    app: { name: 'Wiki', icon: '📚', repo: 'github.com/jbs-mm/fachschaft-wiki', desc: 'Bauplan: Wiki.js als gemeinsames Nachschlagewerk', port: 3000, ram: 0.75 },
     sub: 'wiki',
     reward: { score: 25, budget: 6 },
   },
@@ -47,7 +48,7 @@ const MISSIONS = [
     title: 'Ein selbst gebautes Lernspiel',
     who: 'Ein Kollege aus der IT-Abteilung',
     text: '„Ich habe ein Lernspiel programmiert. Der Code liegt auf GitHub – kannst du es für meine Klasse online bringen?“',
-    app: { name: 'Lernspiel', icon: '🎮', image: 'Stack aus Git: github.com/kollege/lernspiel', imageDesc: 'eigener Code direkt aus dem Git-Repository', port: 8090, ram: 0.25, git: true },
+    app: { name: 'Lernspiel', icon: '🎮', repo: 'github.com/kollege/lernspiel', desc: 'Bauplan: der selbst programmierte Code des Kollegen', port: 8090, ram: 0.25 },
     sub: 'spiel',
     reward: { score: 25, budget: 6 },
   },
@@ -55,7 +56,7 @@ const MISSIONS = [
     title: 'Eigene Dateiablage (Cloud)',
     who: 'Die Schulleitung',
     text: '„Arbeitsblätter sollen datenschutzfreundlich geteilt werden – wie eine eigene kleine Dropbox.“',
-    app: { name: 'Nextcloud', icon: '☁️', image: 'nextcloud', imageDesc: 'Dateien teilen und gemeinsam bearbeiten', port: 8081, ram: 1.5 },
+    app: { name: 'Nextcloud', icon: '☁️', repo: 'github.com/jbs-mm/nextcloud', desc: 'Bauplan: Nextcloud zum Teilen von Dateien', port: 8081, ram: 1.5 },
     sub: 'cloud',
     reward: { score: 30, budget: 8 },
   },
@@ -135,10 +136,17 @@ const GLOSSARY = [
   ['🧠 RAM', 'Arbeitsspeicher. Jeder laufende Dienst braucht etwas davon. Ist er voll, braucht man einen größeren Server.', 'Die Wohnfläche: Jeder Mitbewohner braucht Platz.'],
 ];
 
-const STEP_ORDER = ['container', 'dns', 'proxy', 'ssl'];
+// Reihenfolge wie in echt: Hetzner → Git → Portainer → Nginx Proxy Manager → DNS
+// (das SSL-Zertifikat wird nur im ersten Auftrag abgefragt, danach automatisch geholt)
+function stepOrder() {
+  const base = ['hetzner', 'git', 'portainer', 'proxy', 'dns'];
+  return S.missionIdx === 0 ? base.concat('ssl') : base;
+}
 
 const TEAM_TIPS = {
-  container: 'Teamfrage: Wer erklärt den anderen in einem Satz, was ein Container ist? (Tipp: 📘 oben rechts)',
+  hetzner: 'Teamfrage: Was passiert, wenn in einer Wohnung zu viele Leute wohnen? Und auf einem Server?',
+  git: 'Teamfrage: Warum ist es praktisch, wenn der „Bauplan“ eines Dienstes zentral in Git liegt?',
+  portainer: 'Teamfrage: Wer erklärt den anderen in einem Satz, was ein Container ist? (Tipp: 📘 oben rechts)',
   dns: 'Teamfrage: Woher weiß euer Browser, wo eine Webseite „wohnt“? Erst besprechen, dann klicken.',
   proxy: 'Teamfrage: Warum braucht man einen „Pförtner“, wenn mehrere Dienste auf einem Server laufen?',
   ssl: 'Teamfrage: Woran erkennt ihr im Browser, dass eine Seite verschlüsselt ist?',
@@ -242,23 +250,60 @@ function buildStep(type, m) {
   const first = S.missionIdx === 0;
   const others = MISSIONS.filter((x) => x !== m);
 
-  if (type === 'container') {
+  if (type === 'hetzner') {
+    const free = tier().ram - ramUsed();
+    const fits = free >= m.app.ram;
+    const info = '„' + m.app.name + '“ braucht ' + fmtRam(m.app.ram) + ', frei sind ' + fmtRam(free) + '.';
+    return {
+      node: 'hetzner', fits,
+      q: '🏢 Hetzner: Hat euer Server genug Platz für „' + m.app.name + '“?',
+      hint: info + ' Den Arbeitsspeicher seht ihr auch rechts beim Server.',
+      analogy: first ? 'Vergleich: Der Server ist eine gemietete Wohnung, der Arbeitsspeicher (RAM) die Wohnfläche. Jeder Dienst braucht etwas Platz.' : null,
+      options: [
+        { label: 'Passt – der Server reicht', sub: 'nichts ändern', ok: fits,
+          explain: fits ? 'Richtig! ' + info + ' Auf einem Server können viele Dienste nebeneinander laufen.'
+                        : 'Leider nein: ' + info + ' Der Dienst würde gar nicht erst starten oder ständig abstürzen.' },
+        { label: 'Server bei Hetzner vergrößern', sub: 'mehr RAM, höhere Miete', ok: !fits,
+          explain: !fits ? 'Richtig! ' + info + ' Bei Hetzner geht das mit wenigen Klicks – eure Dienste bleiben erhalten. Wählt gleich die neue Größe.'
+                         : 'Nicht nötig – ' + info + ' Das würde nur die Miete erhöhen.' },
+        { label: 'Einen zweiten Server mieten', sub: 'für jeden Dienst ein eigener Server',
+          explain: 'Das geht, ist aber teurer und doppelte Arbeit (zweites Portainer, zweiter Proxy). Auf einem Server laufen viele Container nebeneinander.' },
+      ],
+    };
+  }
+
+  if (type === 'git') {
     const distract = shuffle(others.slice()).slice(0, 2).map((x) => ({
-      label: x.app.image, sub: x.app.imageDesc,
+      label: x.app.repo, sub: x.app.desc,
       explain: 'Das ist der Bauplan für „' + x.app.name + '“ – bestellt war aber „' + m.app.name + '“.',
     }));
-    const right = {
-      label: m.app.image, sub: m.app.imageDesc, ok: true,
-      explain: m.app.git
-        ? 'Richtig! Portainer holt den Code direkt aus dem Git-Repository und baut daraus den Container. Ändert der Kollege etwas, reicht ein Klick auf „neu deployen“.'
-        : 'Richtig! Portainer lädt den fertigen Container „' + m.app.image + '“ herunter und startet ihn. Laut Anleitung lauscht er auf Port ' + m.app.port + '.',
-    };
     return {
-      node: 'container',
-      q: '📦 Welchen Container startet ihr in Portainer?',
-      hint: 'Gesucht: „' + m.app.name + '“. Ein Container ist ein fertig verpacktes Programm.',
-      analogy: first ? 'Vergleich: Ein Container ist wie ein Fertighaus-Modul – Portainer ist der Kran, der es aufstellt.' : null,
-      options: shuffle([right, ...distract]),
+      node: 'git',
+      q: '🗂️ Git: Wo liegt der Bauplan für „' + m.app.name + '“?',
+      hint: 'In einem Git-Repository liegt eine Datei (docker-compose.yml), die genau beschreibt, wie der Dienst gebaut und gestartet wird.',
+      analogy: first ? 'Vergleich: Git ist ein Bauplan-Archiv mit „Rückgängig“-Knopf – jede Änderung wird mit Datum und Namen gespeichert.' : null,
+      options: shuffle([
+        { label: m.app.repo, sub: m.app.desc, ok: true,
+          explain: 'Richtig! Dieses Repository enthält den Bauplan. Wird er später geändert, kann Portainer die neue Version mit einem Klick holen.' },
+        ...distract,
+      ]),
+    };
+  }
+
+  if (type === 'portainer') {
+    return {
+      node: 'portainer',
+      q: '🎛️ Portainer: Wie bringt ihr den Bauplan auf den Server?',
+      hint: 'Portainer ist eine Weboberfläche auf eurem Server, mit der man Container startet – ganz ohne Kommandozeile.',
+      analogy: first ? 'Vergleich: Ein Container ist wie ein Fertighaus-Modul. Portainer ist der Kran, der es nach Bauplan aufstellt.' : null,
+      options: shuffle([
+        { label: 'Stack anlegen → „Repository“ → ' + m.app.repo + ' → Deploy', sub: 'Portainer holt den Bauplan direkt aus Git', ok: true,
+          explain: 'Richtig! Portainer lädt den Bauplan aus Git, baut den Container und startet ihn. Laut Bauplan lauscht „' + m.app.name + '“ auf Port ' + m.app.port + ' – das braucht ihr gleich.' },
+        { label: 'Dateien auf einen USB-Stick kopieren und ins Rechenzentrum fahren', sub: 'ganz klassisch',
+          explain: 'Der Server steht bei Hetzner im Rechenzentrum – da kommt niemand mit dem USB-Stick hin. Alles geht über das Internet.' },
+        { label: 'Das Programm auf dem eigenen Laptop installieren', sub: 'geht am schnellsten',
+          explain: 'Dann läuft es nur, solange euer Laptop an ist – und nur in eurem Netz. Der Dienst soll aber rund um die Uhr auf dem Server laufen.' },
+      ]),
     };
   }
 
@@ -300,11 +345,11 @@ function buildStep(type, m) {
   return {
     node: 'ssl',
     q: '🔒 Und die Verschlüsselung?',
-    hint: 'Im Proxy Manager gibt es den Reiter „SSL“.',
+    hint: 'Zurück im Nginx Proxy Manager, Reiter „SSL“. Das klappt erst jetzt, weil Let’s Encrypt über den DNS-Eintrag prüft, dass die Subdomain wirklich zu eurem Server gehört.',
     analogy: first ? 'Vergleich: Ohne SSL ist eine Webseite wie eine Postkarte – jeder unterwegs kann mitlesen.' : null,
     options: shuffle([
       { label: 'Let’s-Encrypt-Zertifikat anfordern', sub: 'kostenlos, mit einem Klick', ok: true,
-        explain: 'Richtig! Das Schloss im Browser erscheint, und das Zertifikat wird automatisch verlängert.' },
+        explain: 'Richtig! Das Schloss im Browser erscheint, und das Zertifikat wird automatisch verlängert. Ab dem nächsten Auftrag erledigen wir diesen Klick automatisch.' },
       { label: 'Ohne Zertifikat – http reicht', sub: 'spart einen Klick',
         explain: 'Der Browser zeigt dann „Nicht sicher“, und Passwörter wären mitlesbar.' },
       { label: 'Ein selbst gebasteltes Zertifikat', sub: 'selbst unterschrieben',
@@ -334,6 +379,24 @@ function render() {
   if (v === 'end') return renderEnd();
 }
 
+function buildChainHtml(doneNodes, active) {
+  const nodes = [
+    ['hetzner', '🏢', 'Hetzner<br>(Server)'],
+    ['git', '🗂️', 'Git<br>(Bauplan)'],
+    ['portainer', '🎛️', 'Portainer<br>(Container)'],
+    ['proxy', '🚪', 'Nginx Proxy<br>Manager'],
+    ['dns', '📖', 'DNS<br>(Adresse)'],
+  ];
+  return '<div class="chain">' + nodes.map(([id, ico, label], i) => {
+    let cls = 'node';
+    if (doneNodes.includes(id)) cls += ' done';
+    if (active === id || (active === 'ssl' && id === 'proxy')) cls += ' active';
+    const lock = id === 'proxy' && (doneNodes.includes('ssl') || active === 'ssl') ? ' 🔒' : '';
+    return (i ? '<span class="arrow">➜</span>' : '') +
+      '<div class="' + cls + '" data-node="' + id + '"><span class="ico">' + ico + lock + '</span>' + label + '</div>';
+  }).join('') + '</div>';
+}
+
 function chainHtml(doneNodes, active) {
   const nodes = [
     ['browser', '💻', 'Browser'],
@@ -361,8 +424,8 @@ function renderStart() {
       <p class="lead">Ihr seid ab heute die IT-Abteilung der Schule. Das Kollegium wünscht sich eigene Webdienste –
       datenschutzfreundlich und selbst betrieben. Mietet einen Server, startet Dienste und bringt sie unter
       <b>*.${DOMAIN}</b> online.</p>
-      ${chainHtml([], null)}
-      <p class="muted">So kommt ein Besucher zu eurem Dienst. Keine Vorkenntnisse nötig – alle Begriffe werden erklärt.</p>
+      ${buildChainHtml([], null)}
+      <p class="muted">Diese fünf Stationen durchlauft ihr bei jedem Auftrag – genau wie in echt. Keine Vorkenntnisse nötig, alle Begriffe werden erklärt.</p>
       <div class="mode-pick">
         <button class="ghost active" data-mode="solo">🙋 Einzeln spielen</button>
         <button class="ghost" data-mode="team">👥 Im Team spielen</button>
@@ -419,6 +482,7 @@ function renderPickServer(isShop) {
     const t = TIERS.find((x) => x.id === b.dataset.tier);
     const old = S.tier;
     S.tier = t.id;
+    if (!S.answered) S.currentStep = null; // Platz neu berechnen
     if (isShop) {
       addLog('Server auf „' + t.name + '“ (' + t.ram + ' GB) gewechselt.');
       toast('Server vergrößert auf ' + t.ram + ' GB RAM');
@@ -456,7 +520,8 @@ function serverPanel() {
 
 function renderMission() {
   const m = mission();
-  const type = STEP_ORDER[S.stepIdx];
+  const order = stepOrder();
+  const type = order[S.stepIdx];
 
   // Schritt einmal pro Aufruf erzeugen und merken
   if (!S.currentStep || S.currentStep.key !== S.missionIdx + '-' + S.stepIdx) {
@@ -464,12 +529,11 @@ function renderMission() {
   }
   const step = S.currentStep.data;
 
-  const done = ['server'];
-  STEP_ORDER.slice(0, S.stepIdx).forEach((st) => done.push(st));
+  const done = order.slice(0, S.stepIdx);
   if (S.answered && S.answered.ok) done.push(step.node);
 
   // Passt der Container noch auf den Server?
-  const ramProblem = type === 'container' && !S.answered && ramUsed() + m.app.ram > tier().ram;
+  const ramProblem = type === 'portainer' && !S.answered && ramUsed() + m.app.ram > tier().ram;
 
   let body;
   if (ramProblem) {
@@ -500,7 +564,7 @@ function renderMission() {
           <div class="feedback ${S.answered.ok ? 'ok' : 'bad'}">
             ${S.answered.ok ? '✅ ' : '❌ '}${S.answered.explain}
             <div class="actions">${S.answered.ok
-              ? `<button id="btn-next">${S.stepIdx < STEP_ORDER.length - 1 ? 'Nächster Schritt ▶' : 'Dienst freischalten 🚀'}</button>`
+              ? `<button id="btn-next">${S.stepIdx < stepOrder().length - 1 ? 'Nächster Schritt ▶' : 'Dienst freischalten 🚀'}</button>`
               : '<span class="muted">Probiert eine andere Antwort.</span>'}</div>
           </div>` : ''}
       </div>`;
@@ -511,14 +575,14 @@ function renderMission() {
       <div class="card">
         <div class="mission-head">
           <div>
-            <span class="mission-tag">Auftrag ${S.missionIdx + 1} von ${MISSIONS.length} · Schritt ${S.stepIdx + 1}/4</span>
+            <span class="mission-tag">Auftrag ${S.missionIdx + 1} von ${MISSIONS.length} · Schritt ${S.stepIdx + 1}/${order.length}</span>
             <h2>${m.app.icon} ${m.title}</h2>
             <div class="requester">${m.who}: ${m.text}</div>
           </div>
           <div class="reward">Belohnung: ⭐ ${m.reward.score} · 💶 ${m.reward.budget} €</div>
         </div>
         <p class="muted" style="margin-top:.8rem">Ziel: <b>https://${fqdn(m)}</b></p>
-        ${chainHtml(done, ramProblem ? 'container' : step.node === 'ssl' ? 'browser' : step.node)}
+        ${buildChainHtml(done, ramProblem ? 'hetzner' : step.node)}
         ${body}
       </div>
       ${serverPanel()}
@@ -535,10 +599,11 @@ function renderMission() {
     if (o.ok) {
       S.score += S.stepWrong ? 5 : 10;
       S.correct++;
-      if (type === 'container') {
+      if (type === 'portainer') {
         S.services.push({ name: m.app.name, icon: m.app.icon, sub: m.sub, ram: m.app.ram, live: false });
-        addLog('Container „' + m.app.name + '“ gestartet.');
+        addLog('Portainer: „' + m.app.name + '“ aus Git gestartet.');
       }
+      if (type === 'git') addLog('Git: Bauplan ' + m.app.repo + ' gefunden.');
       if (type === 'dns') addLog('DNS: ' + fqdn(m) + ' → ' + SERVER_IP);
       if (type === 'proxy') addLog('Proxy: ' + fqdn(m) + ' → Port ' + m.app.port);
     } else {
@@ -555,8 +620,9 @@ function renderMission() {
     S.answered = null;
     S.stepWrong = false;
     S.tried = [];
-    if (S.stepIdx < STEP_ORDER.length - 1) {
+    if (S.stepIdx < stepOrder().length - 1) {
       S.stepIdx++;
+      if (type === 'hetzner' && !step.fits) S.view = 'shop';
       render();
     } else {
       finishMission();
@@ -574,6 +640,7 @@ function finishMission() {
   S.budget += income - rent;
   S.score += m.reward.score;
   S.lastMonth = { income, rent, live, m };
+  if (S.missionIdx > 0) addLog('NPM: Let’s-Encrypt-Zertifikat für ' + fqdn(m) + ' geholt.');
   addLog(fqdn(m) + ' ist online! (+' + income + ' €, Miete −' + rent + ' €)');
   S.view = 'done';
   render();
@@ -706,13 +773,13 @@ function renderEnd() {
       <div class="summary card" style="box-shadow:none;background:#f8fafc">
         <h3>Das habt ihr gerade gemacht – in echt genauso:</h3>
         <ol>
-          <li>🏢 Einen <b>Server bei Hetzner</b> gemietet (ab ca. 4 € im Monat).</li>
-          <li>📦 Mit <b>Portainer</b> fertige <b>Docker-Container</b> gestartet – teils direkt aus <b>Git</b>.</li>
-          <li>📖 Im <b>DNS</b> Subdomains auf die Server-IP zeigen lassen.</li>
+          <li>🏢 Einen <b>Server bei Hetzner</b> gemietet und bei Bedarf vergrößert.</li>
+          <li>🗂️ Den Bauplan jedes Dienstes in einem <b>Git</b>-Repository gefunden.</li>
+          <li>🎛️ Mit <b>Portainer</b> daraus <b>Docker-Container</b> gestartet.</li>
           <li>🚪 Im <b>Nginx Proxy Manager</b> jede Subdomain an den richtigen Port weitergeleitet.</li>
-          <li>🔒 Kostenlose <b>Let’s-Encrypt</b>-Zertifikate für https geholt.</li>
+          <li>📖 Im <b>DNS</b> die Subdomains auf die Server-IP zeigen lassen – und dann kostenlose <b>Let’s-Encrypt</b>-Zertifikate geholt 🔒.</li>
         </ol>
-        <p class="muted">Übrigens: Dieses Spiel läuft genau so – als Container aus Git, über Portainer, hinter dem Nginx Proxy Manager unter <b>webgame.${DOMAIN}</b>. Mehr dazu in der SchiLF!</p>
+        <p class="muted">Übrigens: Dieses Spiel läuft genau so – als Container aus Git, über Portainer, hinter dem Nginx Proxy Manager unter <b>${GAME_HOST}</b>. Mehr dazu in der SchiLF!</p>
       </div>
       <p class="muted">${S.correct} richtige Entscheidungen · ${S.mistakes} Umwege · Server „${tier() ? tier().name : '–'}“</p>
       <button id="btn-again">Nochmal spielen 🔄</button>

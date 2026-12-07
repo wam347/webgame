@@ -5,12 +5,16 @@ Es ist für Kolleginnen und Kollegen **ohne IT-Vorkenntnisse** gedacht und kann 
 
 Die Spielenden übernehmen die IT der Schule und bringen fünf Dienste online:
 Webseite, Umfrage-Tool, Wiki, ein Lernspiel aus Git und Nextcloud.
-Jeder Auftrag hat vier Schritte, also genau den echten Ablauf:
+Jeder Auftrag folgt dem echten Ablauf, im Spiel unter der Domain `jbs-mm.de`:
 
-1. 📦 **Container in Portainer starten** (ein Dienst auch direkt aus Git)
-2. 📖 **DNS-Eintrag** (Subdomain → öffentliche Server-IP)
-3. 🚪 **Proxy Host im Nginx Proxy Manager** (Subdomain → Container-Port)
-4. 🔒 **Let's-Encrypt-Zertifikat**
+1. 🏢 **Hetzner** – reicht der Server (RAM) oder muss er vergrößert werden?
+2. 🗂️ **Git** – das passende Repository mit dem Bauplan (`docker-compose.yml`) wählen
+3. 🎛️ **Portainer** – Stack aus dem Repository deployen
+4. 🚪 **Nginx Proxy Manager** – Proxy Host: Subdomain → Container-Port
+5. 📖 **DNS** – A-Record: Subdomain → öffentliche Server-IP
+
+Im ersten Auftrag folgt danach noch das Let's-Encrypt-Zertifikat. Das klappt erst, wenn der DNS-Eintrag steht.
+In den weiteren Aufträgen holt das Spiel das Zertifikat automatisch.
 
 Dazu kommen ein Server-Tarif mit Arbeitsspeicher und Miete (Tycoon-Teil), Ereignisse zwischen den Aufträgen
 (Update, Stromausfall, Datenschutz, Git-Rollback, Firewall, Zertifikat) und ein Glossar mit Alltagsvergleichen.
@@ -60,5 +64,5 @@ und `http://localhost:8090` aufrufen.
 
 ## Anpassen
 
-Alle Inhalte stehen am Anfang von `game.js`: Domain, Server-IP (fiktiv), Aufträge (`MISSIONS`),
+Alle Inhalte stehen am Anfang von `game.js`: Spiel-Domain (`DOMAIN`), Adresse des Spiels (`GAME_HOST`), Server-IP (fiktiv), Aufträge (`MISSIONS`),
 Ereignisse (`EVENTS`), Glossar (`GLOSSARY`) und Spielzeit (`GAME_SECONDS`).
