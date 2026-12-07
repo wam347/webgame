@@ -69,6 +69,6 @@ Ereignisse (`EVENTS`), Glossar (`GLOSSARY`) und Spielzeit (`GAME_SECONDS`).
 
 ## Icons
 
-- `icons/apple-touch-icon.png` (180 × 180): wird automatisch verwendet, wenn man das Spiel auf dem iPhone über „Teilen → Zum Home-Bildschirm“ ablegt
+- `icons/apple-touch-icon.png` (180 × 180, zusätzlich `icon-1024.png` in voller Auflösung): wird automatisch verwendet, wenn man das Spiel auf dem iPhone über „Teilen → Zum Home-Bildschirm“ ablegt
 - `icons/heimdall.png` (512 × 512, transparenter Hintergrund): für Heimdall, direkt abrufbar unter `https://webgame.walinski-it.de/icons/heimdall.png`
 - `icons/*.svg`: Vektorvorlagen zum Weiterbearbeiten
