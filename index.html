@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hosting-Tycoon – Webdienste selbst hosten</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="topbar" class="hidden">
+  <div class="brand">🏢 Hosting-Tycoon</div>
+  <div class="stats">
+    <div class="stat" title="Euer Budget in Spielgeld"><span>💶</span><b id="s-budget">0</b> €</div>
+    <div class="stat" title="Zufriedenheit des Kollegiums"><span>⭐</span><b id="s-score">0</b></div>
+    <div class="stat" title="Spielmonat"><span>📅</span>Monat <b id="s-month">1</b></div>
+    <div class="stat" title="Restzeit"><span>⏱️</span><b id="s-time">10:00</b></div>
+  </div>
+  <button class="ghost" id="btn-glossar">📘 Was ist was?</button>
+</header>
+
+<main id="app"></main>
+
+<aside id="glossar" class="drawer hidden">
+  <div class="drawer-head">
+    <h2>📘 Was ist was?</h2>
+    <button class="ghost" id="btn-glossar-close">✕</button>
+  </div>
+  <div id="glossar-list"></div>
+</aside>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="game.js"></script>
+</body>
+</html>

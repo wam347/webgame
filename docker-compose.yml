@@ -1,0 +1,7 @@
+services:
+  webgame:
+    build: .
+    container_name: webgame
+    restart: unless-stopped
+    ports:
+      - "8090:80"
